@@ -114,7 +114,7 @@ namespace SmartBabyIncubator.Services
 
                             try
                             {
-                                string url = $"http://localhost:5000/gesture?ip_cam={System.Net.WebUtility.UrlEncode(babyInfo.IncubatorIp)}";
+                                string url = $"http://localhost:5000/gesture?ip_cam={System.Net.WebUtility.UrlEncode(babyInfo.IncubatorIp.Trim())}";
                                 var response = await _httpClient.GetAsync(url, stoppingToken);
                                 if (response.IsSuccessStatusCode)
                                 {
@@ -430,7 +430,7 @@ namespace SmartBabyIncubator.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to sync pending telemetry state to SQLite database.");
+                _logger.LogError(ex, "Failed to sync pending telemetry state to database.");
             }
             finally
             {

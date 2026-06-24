@@ -274,6 +274,8 @@ class CameraStream:
 # ------------------------------------------------------------------
 def get_camera_stream(ip_cam: str):
     ip_cam = ip_cam.strip()
+    while ip_cam.endswith('+') or ip_cam.endswith(' '):
+        ip_cam = ip_cam.rstrip('+').rstrip(' ')
     if not ip_cam:
         return None
     if "localhost:5000" in ip_cam or "127.0.0.1:5000" in ip_cam:
@@ -284,7 +286,7 @@ def get_camera_stream(ip_cam: str):
         if not ip_cam.startswith(("http://", "https://")):
             ip_cam = "http://" + ip_cam
         path_part = ip_cam.replace("http://", "").replace("https://", "")
-        if "/" not in path_part:
+        if "/" not in path_part.rstrip("/"):
             ip_cam = ip_cam.rstrip("/") + "/video"
 
     with streams_lock:
