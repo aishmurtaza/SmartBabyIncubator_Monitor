@@ -1,0 +1,122 @@
+@model IEnumerable<SmartBabyIncubator.Models.Alert>
+@{
+    ViewData["Title"] = "Incubator Alerts";
+    var activeAlerts = Model.Where(a => !a.IsResolved);
+    var resolvedAlerts = Model.Where(a => a.IsResolved);
+}
+
+<div class="page-header">
+    <h1 class="page-title">🚨 System Alerts</h1>
+</div>
+
+<!-- Nav Tabs -->
+<ul class="nav nav-tabs mb-4" id="alertTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active font-weight-bold" id="active-tab" data-bs-toggle="tab" data-bs-target="#active-pane" type="button" role="tab" aria-controls="active-pane" aria-selected="true">
+            Active Alerts <span class="badge bg-danger rounded-pill ms-1" style="font-size: 0.75rem;">@activeAlerts.Count()</span>
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link font-weight-bold" id="history-tab" data-bs-toggle="tab" data-bs-target="#history-pane" type="button" role="tab" aria-controls="history-pane" aria-selected="false">
+            Resolved History <span class="badge bg-secondary rounded-pill ms-1" style="font-size: 0.75rem;">@resolvedAlerts.Count()</span>
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="alertTabContent">
+    <!-- Active Alerts Pane -->
+    <div class="tab-pane fade show active" id="active-pane" role="tabpanel" aria-labelledby="active-tab">
+        <div id="active-alert-list">
+            @if (!activeAlerts.Any())
+            {
+                <div class="card-flat text-center text-muted py-5" style="background-color: #ffffff;">
+                    <span style="font-size: 2.2rem; display: block; margin-bottom: 12px;">✅</span>
+                    <strong style="color: #0f172a;">All Systems Stable</strong>
+                    <div style="font-size: 0.85rem; margin-top: 4px;">There are no unresolved incubator alerts at this time.</div>
+                </div>
+            }
+            else
+            {
+                @foreach (var alert in activeAlerts)
+                {
+                    <div class="card-flat d-flex justify-content-between align-items-center alert-card" data-id="@alert.Id" style="border-left: 4px solid @(alert.Severity == "Critical" ? "var(--color-danger)" : "var(--color-warning)"); padding: 18px 20px;">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <span class="badge-status @(alert.Severity == "Critical" ? "status-critical" : "status-observation")">@alert.Severity</span>
+                                <span style="font-weight: 700; color: #0f172a;">Baby @alert.BabyName</span>
+                                <span class="badge @(alert.State == "ACTIVE" ? "bg-danger" : (alert.State == "ACKNOWLEDGED" ? "bg-success" : "bg-warning text-dark")) rounded-pill ms-2" style="font-size: 0.75rem;">@alert.State</span>
+                            </div>
+                            <div style="font-size: 0.95rem; color: #1e293b; margin-top: 4px;">@alert.Message</div>
+                            <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 6px;">Triggered: @alert.Timestamp.ToString("yyyy-MM-dd HH:mm:ss")</div>
+                        </div>
+                        <div>
+                            @if (alert.State == "ACKNOWLEDGED")
+                            {
+                                <button class="btn-flat btn-flat-success btn-sm" onclick="resolveAlert(@alert.Id)">Resolve</button>
+                            }
+                            else
+                            {
+                                <button class="btn-flat btn-flat-primary btn-sm" onclick="resolveAlert(@alert.Id)">Acknowledge</button>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+
+    <!-- Resolved History Pane -->
+    <div class="tab-pane fade" id="history-pane" role="tabpanel" aria-labelledby="history-tab">
+        <div id="resolved-alert-list">
+            @if (!resolvedAlerts.Any())
+            {
+                <div class="card-flat text-center text-muted py-5" style="background-color: #ffffff;">
+                    <strong style="color: #0f172a;">No Resolved History</strong>
+                    <div style="font-size: 0.85rem; margin-top: 4px;">Resolved alerts will be archived in this section.</div>
+                </div>
+            }
+            else
+            {
+                @foreach (var alert in resolvedAlerts)
+                {
+                    <div class="card-flat d-flex justify-content-between align-items-center" style="border-left: 4px solid var(--color-success); background-color: #f8fafc; padding: 18px 20px;">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <span class="badge-status status-stable" style="background-color: #e2e8f0; color: #475569; border-color: #cbd5e1;">RESOLVED</span>
+                                <span style="font-weight: 700; color: #475569;">Baby @alert.BabyName</span>
+                            </div>
+                            <div style="font-size: 0.92rem; color: #475569; margin-top: 4px;">@alert.Message</div>
+                            <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 6px;">
+                                Triggered: @alert.Timestamp.ToString("yyyy-MM-dd HH:mm:ss")
+                            </div>
+                        </div>
+                        <div class="text-end" style="font-size: 0.8rem; color: var(--text-secondary);">
+                            <div style="font-weight: 600;">Signed Off By:</div>
+                            <div style="color: #0f172a; font-weight: 700; margin-top: 2px;">👨‍⚕️ @alert.AcknowledgedBy</div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    function resolveAlert(id) {
+        $.ajax({
+            url: '/Home/ResolveAlert',
+            type: 'POST',
+            data: { id: id },
+            success: function (res) {
+                if (res.success) {
+                    location.reload();
+                } else {
+                    alert("Failed to resolve alert: " + (res.message || ""));
+                }
+            },
+            error: function () {
+                alert("Error connecting to server");
+            }
+        });
+    }
+</script>

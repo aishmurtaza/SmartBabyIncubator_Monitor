@@ -1,0 +1,92 @@
+﻿@{
+    ViewData["Title"] = "Splash";
+}
+
+<style>
+    body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(to right, #1e3a8a, #3b82f6);
+        font-family: 'Segoe UI', sans-serif;
+        overflow: hidden;
+    }
+
+    .container {
+        text-align: center;
+        color: white;
+    }
+
+    .icon {
+        font-size: 80px;
+        animation: pulse 1.5s infinite;
+    }
+
+    .title {
+        font-size: 42px;
+        font-weight: bold;
+        margin-top: 20px;
+    }
+
+    .subtitle {
+        font-size: 18px;
+        margin-top: 10px;
+        opacity: 0.9;
+    }
+
+    .loader {
+        margin: 30px auto;
+        width: 50px;
+        height: 50px;
+        border: 5px solid rgba(255,255,255,0.3);
+        border-top: 5px solid white;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @@keyframes spin {
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    @@keyframes pulse {
+        0% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.1);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+</style>
+
+<div class="container">
+
+    <div class="icon">
+        👶
+    </div>
+
+    <div class="title">
+        Smart Baby Incubator
+    </div>
+
+    <div class="subtitle">
+        Doctor Monitoring System
+    </div>
+
+    <div class="loader"></div>
+
+</div>
+
+<script>
+    setTimeout(function () {
+        window.location.href = '/Home/Login';
+    }, 3000);
+</script>
